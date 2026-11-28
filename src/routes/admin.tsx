@@ -85,8 +85,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [newOrders, setNewOrders] = useState(0);
   const [orderNotice, setOrderNotice] = useState("");
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(
-    typeof Notification === "undefined" ? "denied" : Notification.permission
+    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "default"
   );
+  const [notificationMessage, setNotificationMessage] = useState("");
 
   useEffect(() => {
     const channel = supabase
@@ -96,11 +97,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         setNewOrders((count) => count + 1);
         setOrderNotice(`طلبية جديدة ${order.id ? `رقم ${order.id}` : ""} من ${order.customer?.name ?? "زبون"}`);
         void refreshCloudData();
-        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-          new Notification("طلبية جديدة على TechYous", {
-            body: `${order.customer?.name ?? "زبون"} · ${order.id ?? ""}`,
-            tag: order.id ?? "techyous-order",
-          });
+        if ("Notification" in window && Notification.permission === "granted") {
+          void navigator.serviceWorker?.ready.then((registration) =>
+            registration.showNotification("طلبية جديدة على TechYous", {
+              body: `${order.customer?.name ?? "زبون"} · ${order.id ?? ""}`,
+              tag: order.id ?? "techyous-order",
+              icon: "/favicon.ico",
+            })
+          ).catch(() => setOrderNotice("وصلت طلبية جديدة. افتح قسم الطلبات."));
         }
       })
       .subscribe();
@@ -108,14 +112,27 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   const enableNotifications = async () => {
-    if (typeof Notification === "undefined") {
-      alert("إشعارات المتصفح غير مدعومة هنا. افتح المتجر من Chrome.");
-      return;
-    }
-    const permission = await Notification.requestPermission();
-    setNotificationPermission(permission);
-    if (permission === "granted") {
-      new Notification("تم تفعيل إشعارات TechYous", { body: "ستظهر إشعارات الطلبات الجديدة أثناء فتح لوحة الإدارة." });
+    try {
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+        setNotificationMessage("افتح لوحة الإدارة من تطبيق Chrome مباشرة لتفعيل إشعارات الهاتف.");
+        return;
+      }
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+      if (permission === "granted") {
+        await (await navigator.serviceWorker.ready).showNotification("إشعارات TechYous مفعّلة", {
+          body: "ستظهر تنبيهات الطلبات الجديدة عندما تكون لوحة الإدارة مفتوحة.",
+          icon: "/favicon.ico",
+        });
+        setNotificationMessage("تم التفعيل بنجاح. ستظهر لك رسالة تجريبية الآن.");
+      } else if (permission === "denied") {
+        setNotificationMessage("الإشعارات محظورة من إعدادات Chrome. افتح إعدادات الموقع ثم فعّل الإشعارات.");
+      } else {
+        setNotificationMessage("لم يتم منح إذن الإشعارات. حاول الضغط على الزر مرة أخرى.");
+      }
+    } catch {
+      setNotificationMessage("تعذر تفعيل الإشعارات. افتح الموقع في Chrome وحدّث الصفحة ثم حاول مجدداً.");
     }
   };
   const tabs = [
@@ -128,13 +145,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between">
           <Link to="/" className="min-w-0 truncate font-display text-xl font-black" dir="ltr">TECH<span className="text-primary">YOUS</span> <span className="text-sm text-muted-foreground">Admin</span></Link>
-          <div className="flex items-center gap-2"><button onClick={enableNotifications} className="rounded-lg border px-3 py-2 text-xs hover:bg-secondary">{notificationPermission === "granted" ? "الإشعارات مفعّلة" : "تفعيل إشعارات الهاتف"}</button><button onClick={onLogout} className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:bg-secondary"><LogOut className="h-4 w-4" /> خروج</button></div>
+          <div className="flex items-center gap-2"><button onClick={onLogout} className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:bg-secondary"><LogOut className="h-4 w-4" /> خروج</button></div>
         </div>
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3">
           {tabs.map((t) => <button key={t.id} onClick={() => { setTab(t.id); if (t.id === "orders") setNewOrders(0); }} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-secondary"}`}><t.icon className="h-4 w-4" />{t.label}{t.id === "orders" && newOrders > 0 && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs text-white">{newOrders}</span>}</button>)}
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">{orderNotice && <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-semibold"><span>{orderNotice}</span><button onClick={() => { setTab("orders"); setNewOrders(0); setOrderNotice(""); }} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground">عرض الطلبات</button><button onClick={() => setOrderNotice("")} aria-label="إغلاق" className="px-2">×</button></div>}{tab === "stats" ? <Stats /> : tab === "products" ? <Products /> : <Orders />}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6"><section className="mb-4 rounded-xl border bg-card p-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold">إشعارات الطلبات</p><p className="text-xs text-muted-foreground">{notificationPermission === "granted" ? "الإشعارات مفعّلة على هذا الهاتف" : "فعّل التنبيهات ليصلك إشعار عند وصول طلبية أثناء فتح لوحة الإدارة"}</p></div><button onClick={enableNotifications} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{notificationPermission === "granted" ? "اختبار الإشعار" : "تفعيل الإشعارات"}</button></div>{notificationMessage && <p role="status" className="mt-2 text-sm">{notificationMessage}</p>}</section>{orderNotice && <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-semibold"><span>{orderNotice}</span><button onClick={() => { setTab("orders"); setNewOrders(0); setOrderNotice(""); }} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground">عرض الطلبات</button><button onClick={() => setOrderNotice("")} aria-label="إغلاق" className="px-2">×</button></div>}{tab === "stats" ? <Stats /> : tab === "products" ? <Products /> : <Orders />}</main>
     </div>
   );
 }
