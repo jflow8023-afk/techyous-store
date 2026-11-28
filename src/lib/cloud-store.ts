@@ -47,10 +47,13 @@ export async function migrateLocalProductsIfCloudIsEmpty(localProducts: Product[
 }
 
 export async function loadCloudProducts() {
-  const admin = await isStoreAdmin();
-  let query = supabase.from("products").select("*").order("created_at",{ascending:false});
-  if (!admin) query = query.eq("active",true);
-  const { data,error } = await query;
+  // The storefront only needs public, active products. Do not wait for an
+  // authentication round-trip before fetching them; RLS enforces public access.
+  const { data,error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((p) => toProduct(p as DbProduct));
 }
