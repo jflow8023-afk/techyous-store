@@ -1,4 +1,5 @@
 import { InstagramIcon, TikTokIcon } from "@/components/BrandIcons";
+import { Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SOCIALS } from "@/lib/contact";
 import { useT } from "@/lib/i18n";
@@ -7,6 +8,7 @@ const SOCIAL_ICONS: Record<string, typeof InstagramIcon> = {
   "instagram-store": InstagramIcon,
   "instagram-personal": InstagramIcon,
   tiktok: TikTokIcon,
+  youtube: Youtube,
 };
 
 export function Footer() {
