@@ -17,21 +17,27 @@ export type Social = {
 export const SOCIALS: Social[] = [
   {
     id: "instagram-store",
-    href: "https://instagram.com/techyous",
+    href: "https://www.instagram.com/techyous?hvrq=MXNpZ3pxODZqZnJjeA==",
     handle: "@techyous",
     label: { ar: "إنستغرام المتجر", fr: "Instagram boutique", en: "Store Instagram" },
   },
   {
     id: "instagram-personal",
-    href: "https://instagram.com/ussefbaghdadi?srtk=MWIwd2x6YzlveWhjbA%3D%3D",
+    href: "https://www.instagram.com/Ussefbaghdadi",
     handle: "@ussefbaghdadi",
     label: { ar: "إنستغرام الشخصي", fr: "Instagram personnel", en: "Personal Instagram" },
   },
   {
     id: "tiktok",
-    href: "https://tiktok.com/@ussefbaghdadi",
+    href: "https://www.tiktok.com/@ussefbaghdadi",
     handle: "@ussefbaghdadi",
     label: { ar: "تيك توك", fr: "TikTok", en: "TikTok" },
+  },
+  {
+    id: "youtube",
+    href: "https://m.youtube.com/@ussefbaghdadi",
+    handle: "@ussefbaghdadi",
+    label: { ar: "يوتيوب", fr: "YouTube", en: "YouTube" },
   },
 ];
 
