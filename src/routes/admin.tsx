@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BarChart3, Package, ShoppingBag, LogOut, Plus, Pencil, Trash2, X, Lock, Phone, MapPin } from "lucide-react";
 import { actions, CATEGORIES, catLabel, fileToDataUrl, formatMAD, useStore, type OrderStatus, type Product } from "@/lib/store";
 import { normalizeCategory } from "@/lib/categories";
-import { supabase, isStoreAdmin, sendAdminSignInLink, signOutAdmin } from "@/lib/supabase";
+import { supabase, isStoreAdmin, sendAdminSignInLink, verifyAdminOtp, signOutAdmin } from "@/lib/supabase";
 import { refreshCloudData } from "@/lib/store";
 
 export const Route = createFileRoute("/admin")({
@@ -58,23 +58,33 @@ function AdminLogin() {
   const [email, setEmail] = useState("jflow8023@gmail.com");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   return (
     <div className="flex min-h-screen items-center justify-center bg-glow px-4">
       <form onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setErr("");
-        try { await sendAdminSignInLink(email); setSent(true); }
-        catch (error) { setErr(error instanceof Error ? error.message : "تعذر إرسال رابط الدخول."); }
-        finally { setBusy(false); }
+        try {
+          if (!sent) {
+            await sendAdminSignInLink(email);
+            setSent(true);
+          } else {
+            await verifyAdminOtp(email, code);
+            window.location.reload();
+          }
+        } catch (error) {
+          setErr(error instanceof Error ? error.message : "تعذر التحقق من الرمز.");
+        } finally { setBusy(false); }
       }} className="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-glow">
         <Lock className="mx-auto h-10 w-10 text-primary" />
         <h1 className="mt-3 text-xl font-bold">دخول المسؤول</h1>
-        <p className="mt-1 text-sm text-muted-foreground">سنرسل رابط دخول آمن إلى بريد صاحب المتجر</p>
-        <input required type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} className="input-field mt-5 text-center" />
-        {sent && <p className="mt-3 text-sm text-success">تم إرسال رابط الدخول. افتح بريدك واضغط على الرابط للمتابعة.</p>}
+        <p className="mt-1 text-sm text-muted-foreground">{sent ? "أدخل رمز التحقق المكوّن من 6 أرقام الذي أرسلناه إلى بريدك" : "سنرسل رمز دخول آمن إلى بريد صاحب المتجر"}</p>
+        <input required type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sent} className="input-field mt-5 text-center disabled:opacity-70" />
+        {sent && <input required type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="••••••" dir="ltr" value={code} onChange={(e) => setCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} className="input-field mt-3 text-center text-2xl tracking-[0.5em]" />}
+        {sent && <p className="mt-3 text-sm text-success">تم إرسال رمز الدخول. ابقَ في هذه الصفحة وأدخل الرمز الذي وصلك في Gmail.</p>}
         {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
-        <button disabled={busy} className="btn-primary mt-4 w-full py-3 disabled:opacity-60">{busy ? "جارٍ الإرسال..." : "إرسال رابط الدخول"}</button>
-        <Link to="/" className="mt-5 inline-block text-sm text-muted-foreground hover:text-primary">العودة للمتجر</Link>
+        <button disabled={busy || (sent && code.length !== 6)} className="btn-primary mt-4 w-full py-3 disabled:opacity-60">{busy ? "يرجى الانتظار..." : sent ? "تأكيد الرمز والدخول" : "إرسال رمز الدخول"}</button>
+        {sent && <button type="button" onClick={() => { setSent(false); setCode(""); setErr(""); }} className="mt-3 text-sm text-muted-foreground hover:text-primary">إعادة إرسال الرمز</button>}<Link to="/" className="mt-5 inline-block text-sm text-muted-foreground hover:text-primary">العودة للمتجر</Link>
       </form>
     </div>
   );
