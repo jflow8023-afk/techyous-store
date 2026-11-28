@@ -26,10 +26,26 @@ export async function sendAdminSignInLink(email: string) {
     email: ADMIN_EMAIL,
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: `${window.location.origin}/admin`,
     },
   });
   if (error) throw error;
+}
+
+export async function verifyAdminOtp(email: string, token: string) {
+  if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+    throw new Error("هذا البريد غير مصرح له بالدخول إلى لوحة الإدارة.");
+  }
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: ADMIN_EMAIL,
+    token: token.trim(),
+    type: "email",
+  });
+  if (error) throw error;
+  if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+    await supabase.auth.signOut();
+    throw new Error("هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.");
+  }
+  return data;
 }
 
 export async function signOutAdmin() {
