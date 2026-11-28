@@ -70,11 +70,13 @@ function load() {
   } catch {}
   if (!cloudLoading) {
     cloudLoading = true;
-    void Promise.all([loadCloudProducts(), loadCloudOrders()]).then(([products, orders]) => {
-      state = { ...state, products: products.length ? products : state.products, orders };
+    // Public storefront: fetch active products only. Orders are loaded later by the
+    // authenticated admin dashboard, so shoppers do not wait for an admin check.
+    void loadCloudProducts().then((products) => {
+      if (products.length) state = { ...state, products };
       persistState();
       listeners.forEach((l) => l());
-    }).catch((error) => console.error("TechYous cloud sync failed", error));
+    }).catch((error) => console.error("TechYous product sync failed", error));
   }
 }
 function persistState() {
