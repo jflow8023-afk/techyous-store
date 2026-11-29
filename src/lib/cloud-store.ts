@@ -74,17 +74,17 @@ export async function deleteCloudProduct(id: string) {
   const { error } = await supabase.from("products").delete().eq("id",id);
   if (error) throw error;
 }
-export async function createCloudOrder(order: Order) {
-  const { error } = await supabase.from("orders").insert({
-    id: order.id,
-    status: "pending",
-    subtotal: 0,
-    shipping: 0,
-    total: 0,
-    customer: order.customer,
-    items: order.items.map((item) => ({ productId: item.productId, qty: item.qty })),
+export async function createCloudOrder(order: Order, cityId: string) {
+  // Prices, stock validation, order totals, and stock decrement are performed
+  // atomically in Postgres so the browser cannot submit stale prices or zero totals.
+  const { data, error } = await supabase.rpc("place_store_order", {
+    p_id: order.id,
+    p_customer: order.customer,
+    p_city_id: cityId,
+    p_items: order.items.map((item) => ({ productId: item.productId, qty: item.qty })),
   });
   if (error) throw error;
+  return data as { id: string; subtotal: number; shipping: number; total: number; items: Order["items"] };
 }
 export async function updateCloudOrderStatus(id: string,status: OrderStatus) {
   if (!(await isStoreAdmin())) throw new Error("يجب تسجيل الدخول بحساب الإدارة.");
