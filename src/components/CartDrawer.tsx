@@ -14,7 +14,7 @@ export function CartDrawer() {
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
   const [orderId, setOrderId] = useState("");
   const [placed, setPlaced] = useState<WaOrder | null>(null);
-  const [form, setForm] = useState({ name: "", phone: "", cityId: "casa", address: "" });
+  const [form, setForm] = useState({ name: "", phone: "", cityId: "casa", cityName: "", address: "" });
   const lines = cart.flatMap((c) => { const p = products.find((p) => p.id === c.productId); return p ? [{ ...c, p }] : []; });
   const subtotal = lines.reduce((a, l) => a + l.p.price * l.qty, 0);
   const shipping = shippingFor(form.cityId);
@@ -103,8 +103,8 @@ export function CartDrawer() {
             if (!city) return;
             const items = waItems();
             try {
-              const id = await actions.placeOrder({ name: form.name, phone: form.phone, city: city.ar, address: form.address }, form.cityId);
-              setPlaced({ id, items, subtotal, shipping, total: subtotal + shipping, name: form.name, phone: form.phone, city: city[lang], address: form.address });
+              const id = await actions.placeOrder({ name: form.name, phone: form.phone, city: customerCity, address: form.address }, form.cityId);
+              setPlaced({ id, items, subtotal, shipping, total: subtotal + shipping, name: form.name, phone: form.phone, city: displayCity, address: form.address });
               setOrderId(id); setStep("done"); setForm({ ...form, address: "" });
             } catch (error) {
               alert(error instanceof Error ? "تعذر حفظ الطلب: " + error.message : "تعذر حفظ الطلب، حاول مرة أخرى.");
@@ -115,7 +115,7 @@ export function CartDrawer() {
               <label className="block space-y-1.5"><span className="text-sm font-semibold">{t("phone")}</span><input required dir="ltr" inputMode="tel" placeholder="06XXXXXXXX" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="input-field" />
                 {form.phone && !phoneOk && <span className="text-xs text-destructive">{t("phoneErr")}</span>}</label>
               <label className="block space-y-1.5"><span className="text-sm font-semibold">{t("city")}</span>
-                <select value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value })} className="input-field">
+                <select value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value, cityName: "" })} className="input-field">
                   {CITIES.map((c) => <option key={c.id} value={c.id}>{c[lang]} — {money(shippingFor(c.id))}</option>)}
                 </select></label>
               <label className="block space-y-1.5"><span className="text-sm font-semibold">{t("address")}</span><textarea required maxLength={300} rows={3} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="input-field" /></label>
