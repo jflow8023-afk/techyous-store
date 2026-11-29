@@ -18,7 +18,7 @@ export function CartDrawer() {
   const lines = cart.flatMap((c) => { const p = products.find((p) => p.id === c.productId); return p ? [{ ...c, p }] : []; });
   const subtotal = lines.reduce((a, l) => a + l.p.price * l.qty, 0);
   const shipping = shippingFor(form.cityId);
-  const belowMin = subtotal < MIN_ORDER;
+  const belowMin = subtotal + shipping < MIN_ORDER;
   const close = () => { actions.setCartOpen(false); if (step === "done") { setStep("cart"); setPlaced(null); } };
   const phoneOk = /^0[5-7]\d{8}$/.test(form.phone.replace(/\s/g, ""));
   const waItems = () => lines.map((l) => ({ name: pt(l.p).name, price: l.p.price, qty: l.qty }));
@@ -26,7 +26,7 @@ export function CartDrawer() {
 
   const MinAlert = () => belowMin ? (
     <div className="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-xs leading-relaxed text-warning">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {t("minOrder", { n: money(MIN_ORDER - subtotal) })}
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {t("minOrder", { n: money(Math.max(0, MIN_ORDER - subtotal - shipping)) })}
     </div>
   ) : null;
 
@@ -85,7 +85,9 @@ export function CartDrawer() {
             </div>
             <div className="space-y-3 border-t p-4">
               <MinAlert />
-              <div className="flex justify-between text-lg font-bold"><span>{t("subtotal")}</span><span className="text-primary">{money(subtotal)}</span></div>
+              <div className="flex justify-between text-sm text-muted-foreground"><span>{t("subtotal")}</span><span>{money(subtotal)}</span></div>
+              <div className="flex justify-between text-sm text-muted-foreground"><span>{t("shipping")} ({lang === "ar" ? "تقديري" : lang === "fr" ? "estimée" : "estimated"})</span><span>{money(shipping)}</span></div>
+              <div className="flex justify-between text-lg font-bold"><span>{t("total")}</span><span className="text-primary">{money(subtotal + shipping)}</span></div>
               <Button disabled={belowMin} onClick={() => setStep("checkout")} className="h-12 w-full">{t("checkout")}</Button>
               {belowMin ? (
                 <Button disabled variant="whatsapp" className="h-12 w-full">
@@ -101,6 +103,9 @@ export function CartDrawer() {
             e.preventDefault(); if (!phoneOk || belowMin) return;
             const city = CITIES.find((c) => c.id === form.cityId);
             if (!city) return;
+            const customerCity = form.cityId === "other" ? form.cityName.trim() : city[lang];
+            if (!customerCity) return;
+            const displayCity = customerCity;
             const items = waItems();
             try {
               const id = await actions.placeOrder({ name: form.name, phone: form.phone, city: customerCity, address: form.address }, form.cityId);
@@ -118,6 +123,7 @@ export function CartDrawer() {
                 <select value={form.cityId} onChange={(e) => setForm({ ...form, cityId: e.target.value, cityName: "" })} className="input-field">
                   {CITIES.map((c) => <option key={c.id} value={c.id}>{c[lang]} — {money(shippingFor(c.id))}</option>)}
                 </select></label>
+              {form.cityId === "other" && <label className="block space-y-1.5"><span className="text-sm font-semibold">{lang === "ar" ? "اسم المدينة" : lang === "fr" ? "Nom de la ville" : "City name"}</span><input required maxLength={80} value={form.cityName} onChange={(e) => setForm({ ...form, cityName: e.target.value })} className="input-field" /></label>}
               <label className="block space-y-1.5"><span className="text-sm font-semibold">{t("address")}</span><textarea required maxLength={300} rows={3} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="input-field" /></label>
               <div className="flex items-center gap-3 border-t pt-4">
                 <Truck className="h-6 w-6 shrink-0 text-primary" />
