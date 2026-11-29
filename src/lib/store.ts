@@ -126,7 +126,7 @@ export const actions = {
     const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
     const shipping = shippingFor(cityId);
     const order: Order = { id, createdAt: Date.now(), status: "pending", subtotal, shipping, total: subtotal + shipping, customer, items };
-    await createCloudOrder(order);
+    await createCloudOrder(order, cityId);
     set((s) => ({
       orders: [order, ...s.orders],
       products: s.products.map((p) => { const it = items.find((i) => i.productId === p.id); return it ? { ...p, stock: Math.max(0, p.stock - it.qty) } : p; }),
