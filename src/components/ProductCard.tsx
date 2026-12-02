@@ -16,7 +16,7 @@ export function ProductCard({ p }: { p: Product }) {
   return (
     <div className="product-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition motion-safe:hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow">
       <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-square overflow-hidden bg-secondary">
-        <img src={p.images[0]} alt={name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <img src={p.images[0]} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-x-2 top-2 flex flex-col items-start gap-1">
           <span className="max-w-full rounded-full bg-background/90 px-2 py-1 text-[11px] font-semibold text-accent-foreground">{cat(p.category)}</span>
           <span className={`max-w-full rounded-full px-2 py-1 text-[11px] font-bold backdrop-blur ${s.cls}`}>{s.label}</span>
