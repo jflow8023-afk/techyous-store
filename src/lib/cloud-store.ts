@@ -51,7 +51,7 @@ export async function loadCloudProducts() {
   // authentication round-trip before fetching them; RLS enforces public access.
   const { data,error } = await supabase
     .from("products")
-    .select("*")
+    .select("id,name,category,price,stock,images,description,features,translations,active,created_at")
     .eq("active", true)
     .order("created_at", { ascending: false });
   if (error) throw error;
