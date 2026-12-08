@@ -9,6 +9,7 @@ import { normalizeCategory } from "@/lib/categories";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
+import { OffersSection } from "@/components/OffersSection";
 
 export const Route = createFileRoute("/")({
   headers: () => ({
@@ -53,6 +54,7 @@ function Index() {
           </div>
         </div>
       </section>
+      <OffersSection products={products} />
       <nav aria-label={t("all")} className="store-categories sticky z-20 border-b bg-background/85 backdrop-blur">
         <div className="category-scroll mx-auto flex max-w-7xl gap-2 overflow-x-auto overscroll-x-contain px-3 py-3 sm:px-4">
           {[{ id: "all" }, ...CATEGORIES].map((c) => (
