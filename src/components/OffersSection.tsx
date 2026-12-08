@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Flame, Clock, ArrowLeft, Sparkles, Truck, ShieldCheck, Headphones, ChevronLeft, ChevronRight } from "lucide-react";
+import { Flame, Clock3, ArrowLeft, Sparkles, Truck, ShieldCheck, Headphones, ChevronLeft, ChevronRight, BadgePercent } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Product } from "@/lib/store";
 import { useT } from "@/lib/i18n";
@@ -23,42 +23,45 @@ export function OffersSection({ products }: { products: Product[] }) {
   if (!visible.length) return null;
   const current = visible[active % visible.length];
   const p = current.product!;
-  const discount = Math.round((1 - Number(current.offer.sale_price) / Number(current.offer.old_price)) * 100);
+  const discount = Math.max(1, Math.round((1 - Number(current.offer.sale_price) / Number(current.offer.old_price)) * 100));
   const change = (step: number) => setActive((n) => (n + step + visible.length) % visible.length);
-  return <section className="mx-auto max-w-7xl px-3 pt-5 sm:px-4 sm:pt-8" aria-label="عروض TechYous">
-    <div className="relative isolate min-h-[330px] overflow-hidden rounded-[28px] border border-primary/25 bg-[#071426] text-white shadow-xl shadow-black/10 sm:min-h-[390px] sm:rounded-[34px]">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_40%,rgba(0,207,235,.30),transparent_42%),radial-gradient(ellipse_at_10%_100%,rgba(0,111,180,.28),transparent_42%),linear-gradient(115deg,#071426_0%,#0b2540_55%,#071426_100%)]"/>
-      <div className="absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border border-cyan-300/10 sm:h-96 sm:w-96"/>
-      <div className="absolute -right-8 -top-16 -z-10 h-56 w-56 rounded-full border border-cyan-300/10 sm:h-80 sm:w-80"/>
-      <div className="grid min-h-[330px] grid-cols-1 items-center gap-0 sm:min-h-[390px] sm:grid-cols-[1.05fr_.95fr]">
-        <div className="relative z-10 order-2 px-5 pb-6 pt-1 text-right sm:order-1 sm:px-9 sm:py-10 md:px-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1.5 text-[11px] font-bold text-cyan-200 sm:text-xs"><Flame className="h-4 w-4"/> عروض TechYous الحصرية</div>
-          <p className="mb-2 text-sm font-bold text-white/65 sm:text-base">لفترة محدودة — لا تفوّت الفرصة</p>
-          <h2 className="max-w-xl text-2xl font-black leading-tight sm:text-4xl md:text-5xl">{pt(p).name}</h2>
-          <div className="mt-4 flex flex-wrap items-center justify-start gap-3">
-            <strong className="text-3xl font-black text-cyan-300 sm:text-4xl">{money(Number(current.offer.sale_price))}</strong>
-            <del className="text-base text-white/45 sm:text-lg">{money(Number(current.offer.old_price))}</del>
-            <span className="rounded-full bg-rose-500 px-3 py-1.5 text-sm font-black text-white shadow-lg shadow-rose-950/30">خصم {discount}%</span>
+  return <section className="mx-auto max-w-7xl px-3 pt-5 sm:px-5 sm:pt-8" aria-label="عروض TechYous">
+    <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4">
+      <div><div className="mb-1 flex items-center gap-2 text-[11px] font-extrabold tracking-wider text-primary"><Sparkles className="h-4 w-4"/> اختيارات الأسبوع</div><h2 className="text-2xl font-black tracking-tight sm:text-3xl">عروض تستاهل الفرصة</h2><p className="mt-1 text-xs text-muted-foreground sm:text-sm">تخفيضات حقيقية على منتجات مختارة من TechYous</p></div>
+      <span className="mb-1 hidden items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary sm:inline-flex"><Flame className="h-4 w-4"/> عروض محدودة</span>
+    </div>
+    <div className="relative isolate overflow-hidden rounded-[26px] border border-white/10 bg-[#071525] text-white shadow-[0_18px_55px_rgba(0,0,0,.28)] sm:rounded-[34px]">
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_38%,rgba(0,205,230,.23),transparent_38%),radial-gradient(ellipse_at_12%_100%,rgba(12,86,150,.28),transparent_42%),linear-gradient(115deg,#071525_0%,#102c49_54%,#061321_100%)]"/>
+      <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.13]" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)",backgroundSize:"34px 34px"}}/>
+      <div className="grid min-h-[440px] grid-cols-1 sm:min-h-[410px] sm:grid-cols-[1.04fr_.96fr]">
+        <div className="relative z-10 order-2 flex flex-col justify-center px-5 pb-6 pt-3 text-right sm:order-1 sm:px-8 sm:py-9 md:px-12">
+          <div className="mb-4 flex items-center gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[11px] font-extrabold text-amber-200"><BadgePercent className="h-4 w-4"/> عرض خاص لفترة محدودة</span><span className="text-[10px] font-bold text-white/45">TECHYOUS PICKS</span></div>
+          <p className="mb-2 text-sm font-semibold text-cyan-100/75 sm:text-base">الثمن اللي كيعجبك… دابا فرصة أحسن</p>
+          <h3 className="max-w-xl text-[27px] font-black leading-[1.35] tracking-tight sm:text-4xl md:text-[42px]">{pt(p).name}</h3>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <strong className="text-[34px] font-black leading-none text-cyan-300 sm:text-[42px]">{money(Number(current.offer.sale_price))}</strong>
+            <del className="text-sm font-semibold text-white/45 sm:text-base">{money(Number(current.offer.old_price))}</del>
+            <span className="rounded-lg bg-[#f04455] px-3 py-1.5 text-sm font-black text-white shadow-lg shadow-red-950/30">ناقص {discount}%</span>
           </div>
-          <p className="mt-2 text-xs font-semibold text-emerald-300 sm:text-sm">كتوفّر {money(Number(current.offer.old_price) - Number(current.offer.sale_price))} في هاد العرض</p>
+          <p className="mt-2 text-xs font-bold text-emerald-300 sm:text-sm">ربحتي {money(Number(current.offer.old_price) - Number(current.offer.sale_price))} مقارنة بالثمن القديم</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link to="/product/$id" params={{id:p.id}} className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-950/30 transition hover:-translate-y-0.5 hover:bg-cyan-300">اكتشف العرض <ArrowLeft className="h-4 w-4"/></Link>
-            <span className="inline-flex items-center gap-1.5 text-xs text-white/60"><Clock className="h-4 w-4"/>ينتهي {new Date(current.offer.ends_at).toLocaleDateString("ar-MA")}</span>
+            <Link to="/product/$id" params={{id:p.id}} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-cyan-300 to-sky-400 px-5 py-3 text-sm font-black text-[#061525] shadow-[0_8px_24px_rgba(0,200,230,.22)] transition hover:-translate-y-0.5 hover:brightness-110">شوف العرض دابا <ArrowLeft className="h-4 w-4"/></Link>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/55"><Clock3 className="h-4 w-4 text-cyan-200"/> صالح حتى {new Date(current.offer.ends_at).toLocaleDateString("ar-MA")}</span>
           </div>
           {visible.length > 1 && <div className="mt-6 flex items-center gap-2">
-            <button type="button" aria-label="العرض السابق" onClick={() => change(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 hover:bg-white/15"><ChevronRight className="h-4 w-4"/></button>
-            {visible.map((item,i)=><button type="button" key={item.offer.id} aria-label={`العرض ${i+1}`} aria-current={i===active} onClick={()=>setActive(i)} className={`h-2.5 rounded-full transition-all ${i===active?"w-8 bg-cyan-300":"w-2.5 bg-white/35 hover:bg-white/70"}`}/>)}
-            <button type="button" aria-label="العرض التالي" onClick={() => change(1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 hover:bg-white/15"><ChevronLeft className="h-4 w-4"/></button>
+            <button type="button" aria-label="العرض السابق" onClick={() => change(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 transition hover:bg-white/15"><ChevronRight className="h-4 w-4"/></button>
+            <div className="flex items-center gap-1.5">{visible.map((item,i)=><button type="button" key={item.offer.id} aria-label={`العرض ${i+1}`} aria-current={i===active} onClick={()=>setActive(i)} className={`h-2 rounded-full transition-all ${i===active?"w-7 bg-cyan-300":"w-2 bg-white/35 hover:bg-white/70"}`}/>)}</div>
+            <button type="button" aria-label="العرض التالي" onClick={() => change(1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 transition hover:bg-white/15"><ChevronLeft className="h-4 w-4"/></button>
           </div>}
         </div>
-        <div className="relative order-1 flex h-[190px] items-center justify-center px-8 pt-6 sm:order-2 sm:h-full sm:min-h-[390px] sm:px-8 sm:py-8">
-          <div className="absolute h-40 w-40 rounded-full bg-cyan-400/20 blur-3xl sm:h-64 sm:w-64"/>
-          <div className="absolute bottom-7 h-7 w-[72%] rounded-[50%] bg-cyan-300/20 blur-xl sm:bottom-12"/>
-          <div className="relative h-full max-h-[260px] w-full max-w-[390px] overflow-hidden rounded-3xl border border-white/15 bg-white/[0.06] p-2 shadow-2xl shadow-black/30 backdrop-blur-sm sm:max-h-[310px] sm:p-3">
-            <img src={p.images[0]} alt={pt(p).name} loading="lazy" decoding="async" className="h-full w-full rounded-2xl object-contain"/>
-            <span className="absolute start-4 top-4 rounded-full bg-rose-500 px-3 py-1.5 text-sm font-black text-white shadow-lg">-{discount}%</span>
+        <div className="relative order-1 flex min-h-[215px] items-center justify-center px-7 pb-2 pt-7 sm:order-2 sm:min-h-[410px] sm:px-8 sm:py-9">
+          <div className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300/20 blur-[55px] sm:h-72 sm:w-72"/>
+          <div className="absolute bottom-8 left-1/2 h-8 w-[68%] -translate-x-1/2 rounded-[50%] bg-cyan-300/25 blur-xl"/>
+          <div className="relative h-[185px] w-full max-w-[390px] overflow-hidden rounded-[22px] border border-white/15 bg-white p-2 shadow-[0_20px_50px_rgba(0,0,0,.35)] sm:h-[320px] sm:rounded-[28px] sm:p-3">
+            <img src={p.images[0]} alt={pt(p).name} loading="lazy" decoding="async" className="h-full w-full rounded-[16px] object-contain"/>
           </div>
-          <div className="absolute bottom-5 end-5 hidden items-center gap-1 rounded-full border border-white/15 bg-slate-950/60 px-3 py-2 text-[11px] font-bold text-white/80 backdrop-blur sm:flex"><Sparkles className="h-4 w-4 text-cyan-300"/> اختيار TechYous</div>
+          <span className="absolute right-5 top-5 inline-flex rotate-[-7deg] items-center gap-1 rounded-xl bg-[#f04455] px-3 py-2 text-sm font-black text-white shadow-xl sm:right-8 sm:top-8 sm:px-4 sm:text-base">-{discount}% OFF</span>
+          <span className="absolute bottom-5 left-5 rounded-full border border-white/15 bg-[#071525]/75 px-3 py-1.5 text-[10px] font-extrabold tracking-widest text-cyan-100 backdrop-blur sm:bottom-8 sm:left-8">TECHYOUS • SMART CHOICE</span>
         </div>
       </div>
     </div>
