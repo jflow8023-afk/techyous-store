@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, ChevronRight, ShoppingCart, Truck } from "lucide-react";
 import { Header } from "@/components/Header";
-import { actions, useStore } from "@/lib/store";
+import { actions, effectivePrice, useStore } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 import { useStock } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
@@ -26,12 +26,15 @@ export const Route = createFileRoute("/product/$id")({
 function ProductPage() {
   const { id } = Route.useParams();
   const p = useStore((s) => s.products.find((x) => x.id === id));
+  const offers = useStore((s) => s.offers);
+  const offer = useStore((s) => s.offers.find((o) => o.product_id === id && new Date(o.starts_at).getTime() <= Date.now() && new Date(o.ends_at).getTime() > Date.now()));
   const [img, setImg] = useState(0);
   const { t, money, cat, pt } = useT();
   const stock = useStock();
   if (!p) return (<><Header /><p className="py-20 text-center text-muted-foreground">{t("notFound")} <Link to="/" className="text-primary">{t("back")}</Link></p></>);
   const s = stock(p.stock);
   const L = pt(p);
+  const price = effectivePrice(p, offers);
   return (
     <div className="min-h-screen">
       <Header />
@@ -47,7 +50,7 @@ function ProductPage() {
           <div className="min-w-0 space-y-5 break-words">
             <span className="text-sm font-semibold text-primary">{cat(p.category)}</span>
             <h1 className="font-display text-2xl font-black sm:text-3xl">{L.name}</h1>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex"><span className="min-w-0 text-2xl font-black text-primary sm:text-3xl">{money(p.price)}</span><span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span></div>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex"><div><span className="block min-w-0 text-2xl font-black text-primary sm:text-3xl">{money(price)}</span>{offer && <del className="text-sm text-muted-foreground">{money(offer.old_price)}</del>}</div><span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span></div>
             <p className="leading-relaxed text-muted-foreground">{L.description}</p>
             {L.features.length > 0 && <div className="rounded-2xl border bg-card p-4"><h2 className="mb-3 font-bold">{t("features")}</h2><ul className="space-y-2">{L.features.map((f) => <li key={f} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{f}</li>)}</ul></div>}
             <Button disabled={p.stock === 0} onClick={() => actions.addToCart(p.id)} className="h-auto min-h-12 w-full whitespace-normal py-3 text-lg"><ShoppingCart className="h-5 w-5" /> {t("addToCart")}</Button>
