@@ -135,13 +135,14 @@ export const actions = {
     const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
     const shipping = shippingFor(cityId);
     const order: Order = { id, createdAt: Date.now(), status: "pending", subtotal, shipping, total: subtotal + shipping, customer, items };
-    await createCloudOrder(order, cityId);
+    const confirmed = await createCloudOrder(order, cityId);
+    const savedOrder: Order = { ...order, subtotal: Number(confirmed.subtotal), shipping: Number(confirmed.shipping), total: Number(confirmed.total), items: confirmed.items };
     set((s) => ({
       orders: [savedOrder, ...s.orders],
       products: s.products.map((p) => { const it = items.find((i) => i.productId === p.id); return it ? { ...p, stock: Math.max(0, p.stock - it.qty) } : p; }),
       cart: [],
     }));
-    return id;
+    return { id, subtotal: savedOrder.subtotal!, shipping: savedOrder.shipping!, total: savedOrder.total, items: savedOrder.items };
   },
   saveProduct: async (p: Omit<Product, "id"> & { id?: string }) => {
     const product = p.id ? p as Product : { ...p, id: uid() } as Product;
