@@ -1,11 +1,12 @@
 import { translateProduct } from "@/lib/translate.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BarChart3, Package, ShoppingBag, LogOut, Plus, Pencil, Trash2, X, Lock, Phone, MapPin } from "lucide-react";
+import { BarChart3, Package, ShoppingBag, LogOut, Plus, Pencil, Trash2, X, Lock, Phone, MapPin, Flame } from "lucide-react";
 import { actions, CATEGORIES, catLabel, fileToDataUrl, formatMAD, useStore, type OrderStatus, type Product } from "@/lib/store";
 import { normalizeCategory } from "@/lib/categories";
 import { supabase, isStoreAdmin, sendAdminSignInLink, verifyAdminOtp, signOutAdmin } from "@/lib/supabase";
 import { refreshCloudData } from "@/lib/store";
+import { OffersAdmin } from "@/components/OffersAdmin";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -91,7 +92,7 @@ function AdminLogin() {
 }
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
-  const [tab, setTab] = useState<"stats" | "products" | "orders">("stats");
+  const [tab, setTab] = useState<"stats" | "products" | "orders" | "offers">("stats");
   const [newOrders, setNewOrders] = useState(0);
   const [orderNotice, setOrderNotice] = useState("");
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(
@@ -149,6 +150,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     { id: "stats", label: "الإحصائيات", icon: BarChart3 },
     { id: "products", label: "المنتجات", icon: Package },
     { id: "orders", label: "الطلبات", icon: ShoppingBag },
+    { id: "offers", label: "العروض", icon: Flame },
   ] as const;
   return (
     <div className="min-h-screen">
@@ -161,7 +163,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tabs.map((t) => <button key={t.id} onClick={() => { setTab(t.id); if (t.id === "orders") setNewOrders(0); }} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-secondary"}`}><t.icon className="h-4 w-4" />{t.label}{t.id === "orders" && newOrders > 0 && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs text-white">{newOrders}</span>}</button>)}
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6"><section className="mb-4 rounded-xl border bg-card p-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold">إشعارات الطلبات</p><p className="text-xs text-muted-foreground">{notificationPermission === "granted" ? "الإشعارات مفعّلة على هذا الهاتف" : "فعّل التنبيهات ليصلك إشعار عند وصول طلبية أثناء فتح لوحة الإدارة"}</p></div><button onClick={enableNotifications} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{notificationPermission === "granted" ? "اختبار الإشعار" : "تفعيل الإشعارات"}</button></div>{notificationMessage && <p role="status" className="mt-2 text-sm">{notificationMessage}</p>}</section>{orderNotice && <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-semibold"><span>{orderNotice}</span><button onClick={() => { setTab("orders"); setNewOrders(0); setOrderNotice(""); }} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground">عرض الطلبات</button><button onClick={() => setOrderNotice("")} aria-label="إغلاق" className="px-2">×</button></div>}{tab === "stats" ? <Stats /> : tab === "products" ? <Products /> : <Orders />}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6"><section className="mb-4 rounded-xl border bg-card p-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold">إشعارات الطلبات</p><p className="text-xs text-muted-foreground">{notificationPermission === "granted" ? "الإشعارات مفعّلة على هذا الهاتف" : "فعّل التنبيهات ليصلك إشعار عند وصول طلبية أثناء فتح لوحة الإدارة"}</p></div><button onClick={enableNotifications} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{notificationPermission === "granted" ? "اختبار الإشعار" : "تفعيل الإشعارات"}</button></div>{notificationMessage && <p role="status" className="mt-2 text-sm">{notificationMessage}</p>}</section>{orderNotice && <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-semibold"><span>{orderNotice}</span><button onClick={() => { setTab("orders"); setNewOrders(0); setOrderNotice(""); }} className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground">عرض الطلبات</button><button onClick={() => setOrderNotice("")} aria-label="إغلاق" className="px-2">×</button></div>}{tab === "stats" ? <Stats /> : tab === "products" ? <Products /> : tab === "offers" ? <OffersAdmin /> : <Orders />}</main>
     </div>
   );
 }
