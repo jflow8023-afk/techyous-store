@@ -57,6 +57,12 @@ export async function loadCloudProducts() {
   if (error) throw error;
   return (data ?? []).map((p) => toProduct(p as DbProduct));
 }
+export type StoreOffer = { id: string; product_id: string; old_price: number; sale_price: number; starts_at: string; ends_at: string; active: boolean };
+export async function loadCloudOffers(): Promise<StoreOffer[]> {
+  const { data, error } = await supabase.from("offers").select("id,product_id,old_price,sale_price,starts_at,ends_at,active").eq("active", true).lte("starts_at", new Date().toISOString()).gt("ends_at", new Date().toISOString());
+  if (error) throw error;
+  return (data ?? []).map((o) => ({ ...o, old_price: Number(o.old_price), sale_price: Number(o.sale_price) })) as StoreOffer[];
+}
 export async function loadCloudOrders() {
   if (!(await isStoreAdmin())) return [];
   const { data,error } = await supabase.from("orders").select("*").order("created_at",{ascending:false});
