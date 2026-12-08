@@ -7,7 +7,7 @@ import tvbox from "@/assets/tvbox.jpg";
 import smartwatch from "@/assets/smartwatch.jpg";
 
 import { CATEGORIES, normalizeCategory } from "./categories";
-import { loadCloudProducts, loadCloudOrders, saveCloudProduct, deleteCloudProduct, createCloudOrder, updateCloudOrderStatus, deleteCloudOrder, migrateLocalProductsIfCloudIsEmpty } from "./cloud-store";
+import { loadCloudProducts, loadCloudOffers, loadCloudOrders, saveCloudProduct, deleteCloudProduct, createCloudOrder, updateCloudOrderStatus, deleteCloudOrder, migrateLocalProductsIfCloudIsEmpty } from "./cloud-store";
 export { CATEGORIES } from "./categories";
 
 export type Product = {
@@ -23,7 +23,7 @@ export type Order = {
   items: { productId: string; name: string; price: number; qty: number }[];
 };
 type CartItem = { productId: string; qty: number };
-type State = { products: Product[]; orders: Order[]; cart: CartItem[]; cartOpen: boolean; lang: "ar" | "fr" | "en" };
+export type StoreOffer = { id: string; product_id: string; old_price: number; sale_price: number; starts_at: string; ends_at: string; active: boolean };\ntype State = { offers: StoreOffer[]; products: Product[]; orders: Order[]; cart: CartItem[]; cartOpen: boolean; lang: "ar" | "fr" | "en" };
 
 export const MIN_ORDER = 100;
 export const CITIES = [
@@ -52,7 +52,7 @@ const seed: Product[] = [
 
 const KEY = "techyous-store-v1";
 const seedTr = Object.fromEntries(seed.map((p) => [p.id, p.tr]));
-const initial: State = { products: seed, orders: [], cart: [], cartOpen: false, lang: "ar" };
+const initial: State = { offers: [], products: seed, orders: [], cart: [], cartOpen: false, lang: "ar" };
 let state: State = initial;
 let loaded = false;
 let cloudLoading = false;
@@ -107,6 +107,14 @@ export async function refreshCloudData() {
   listeners.forEach((l) => l());
 }
 
+export function activeOfferFor(productId: string, offers: StoreOffer[], now = Date.now()) {
+  return offers.find((o) => o.product_id === productId && o.active && new Date(o.starts_at).getTime() <= now && new Date(o.ends_at).getTime() > now);
+}
+export function effectivePrice(product: Product, offers: StoreOffer[]) {
+  const offer = activeOfferFor(product.id, offers);
+  return offer ? offer.sale_price : product.price;
+}
+
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export const actions = {
@@ -128,7 +136,7 @@ export const actions = {
     const order: Order = { id, createdAt: Date.now(), status: "pending", subtotal, shipping, total: subtotal + shipping, customer, items };
     await createCloudOrder(order, cityId);
     set((s) => ({
-      orders: [order, ...s.orders],
+      orders: [savedOrder, ...s.orders],
       products: s.products.map((p) => { const it = items.find((i) => i.productId === p.id); return it ? { ...p, stock: Math.max(0, p.stock - it.qty) } : p; }),
       cart: [],
     }));
