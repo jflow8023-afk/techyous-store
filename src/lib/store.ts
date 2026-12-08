@@ -23,7 +23,8 @@ export type Order = {
   items: { productId: string; name: string; price: number; qty: number }[];
 };
 type CartItem = { productId: string; qty: number };
-export type StoreOffer = { id: string; product_id: string; old_price: number; sale_price: number; starts_at: string; ends_at: string; active: boolean };\ntype State = { offers: StoreOffer[]; products: Product[]; orders: Order[]; cart: CartItem[]; cartOpen: boolean; lang: "ar" | "fr" | "en" };
+export type StoreOffer = { id: string; product_id: string; old_price: number; sale_price: number; starts_at: string; ends_at: string; active: boolean };
+type State = { offers: StoreOffer[]; products: Product[]; orders: Order[]; cart: CartItem[]; cartOpen: boolean; lang: "ar" | "fr" | "en" };
 
 export const MIN_ORDER = 100;
 export const CITIES = [
@@ -72,11 +73,11 @@ function load() {
     cloudLoading = true;
     // Public storefront: fetch active products only. Orders are loaded later by the
     // authenticated admin dashboard, so shoppers do not wait for an admin check.
-    void loadCloudProducts().then((products) => {
-      if (products.length) state = { ...state, products };
+    void Promise.all([loadCloudProducts(), loadCloudOffers()]).then(([products, offers]) => {
+      state = { ...state, products: products.length ? products : state.products, offers };
       persistState();
       listeners.forEach((l) => l());
-    }).catch((error) => console.error("TechYous product sync failed", error));
+    }).catch((error) => console.error("TechYous storefront sync failed", error));
   }
 }
 function persistState() {
@@ -101,8 +102,8 @@ export function useStore<T>(sel: (s: State) => T): T {
 
 export async function refreshCloudData() {
   await migrateLocalProductsIfCloudIsEmpty(state.products);
-  const [products, orders] = await Promise.all([loadCloudProducts(), loadCloudOrders()]);
-  state = { ...state, products: products.length ? products : state.products, orders };
+  const [products, orders, offers] = await Promise.all([loadCloudProducts(), loadCloudOrders(), loadCloudOffers()]);
+  state = { ...state, products: products.length ? products : state.products, orders, offers };
   persistState();
   listeners.forEach((l) => l());
 }
