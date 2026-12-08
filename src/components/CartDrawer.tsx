@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X, Minus, Plus, Trash2, CheckCircle2, Truck, AlertTriangle, Phone, ShoppingBag, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { actions, CITIES, MIN_ORDER, shippingFor, useStore } from "@/lib/store";
+import { actions, effectivePrice, CITIES, MIN_ORDER, shippingFor, useStore } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 import { cartWaText, orderWaText, STORE_PHONE, waLink, type WaOrder } from "@/lib/contact";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -10,18 +10,19 @@ export function CartDrawer() {
   const open = useStore((s) => s.cartOpen);
   const cart = useStore((s) => s.cart);
   const products = useStore((s) => s.products);
+  const offers = useStore((s) => s.offers);
   const { t, lang, money, pt } = useT();
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
   const [orderId, setOrderId] = useState("");
   const [placed, setPlaced] = useState<WaOrder | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", cityId: "casa", cityName: "", address: "" });
   const lines = cart.flatMap((c) => { const p = products.find((p) => p.id === c.productId); return p ? [{ ...c, p }] : []; });
-  const subtotal = lines.reduce((a, l) => a + l.p.price * l.qty, 0);
+  const subtotal = lines.reduce((a, l) => a + effectivePrice(l.p, offers) * l.qty, 0);
   const shipping = shippingFor(form.cityId);
   const belowMin = subtotal + shipping < MIN_ORDER;
   const close = () => { actions.setCartOpen(false); if (step === "done") { setStep("cart"); setPlaced(null); } };
   const phoneOk = /^0[5-7]\d{8}$/.test(form.phone.replace(/\s/g, ""));
-  const waItems = () => lines.map((l) => ({ name: pt(l.p).name, price: l.p.price, qty: l.qty }));
+  const waItems = () => lines.map((l) => ({ name: pt(l.p).name, price: effectivePrice(l.p, offers), qty: l.qty }));
   const waCartHref = () => waLink(cartWaText(waItems(), subtotal, lang));
 
   const MinAlert = () => belowMin ? (
@@ -72,7 +73,7 @@ export function CartDrawer() {
                   <img src={l.p.images[0]} alt={pt(l.p).name} className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold">{pt(l.p).name}</p>
-                    <p className="mt-1 font-bold text-primary">{money(l.p.price)}</p>
+                    <p className="mt-1 font-bold text-primary">{money(effectivePrice(l.p, offers))}</p>{offers.some((o) => o.product_id === l.p.id && new Date(o.starts_at).getTime() <= Date.now() && new Date(o.ends_at).getTime() > Date.now()) && <del className="text-xs text-muted-foreground">{money(l.p.price)}</del>}
                     <div className="mt-2 flex items-center gap-2">
                       <Button variant="outline" size="icon" aria-label={`${t("add")}: ${pt(l.p).name}`} onClick={() => actions.setQty(l.productId, l.qty + 1)} className="h-8 w-8"><Plus /></Button>
                       <span className="w-6 text-center">{l.qty}</span>
@@ -108,9 +109,9 @@ export function CartDrawer() {
             const displayCity = customerCity;
             const items = waItems();
             try {
-              const id = await actions.placeOrder({ name: form.name, phone: form.phone, city: customerCity, address: form.address }, form.cityId);
-              setPlaced({ id, items, subtotal, shipping, total: subtotal + shipping, name: form.name, phone: form.phone, city: displayCity, address: form.address });
-              setOrderId(id); setStep("done"); setForm({ ...form, address: "" });
+              const confirmed = await actions.placeOrder({ name: form.name, phone: form.phone, city: customerCity, address: form.address }, form.cityId);
+              setPlaced({ id: confirmed.id, items: confirmed.items.map((i) => ({ name: i.name, price: i.price, qty: i.qty })), subtotal: confirmed.subtotal, shipping: confirmed.shipping, total: confirmed.total, name: form.name, phone: form.phone, city: displayCity, address: form.address });
+              setOrderId(confirmed.id); setStep("done"); setForm({ ...form, address: "" });
             } catch (error) {
               alert(error instanceof Error ? "تعذر حفظ الطلب: " + error.message : "تعذر حفظ الطلب، حاول مرة أخرى.");
             }
