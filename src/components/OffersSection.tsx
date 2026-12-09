@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Flame, Clock3, ArrowLeft, Sparkles, Truck, ShieldCheck, Headphones, ChevronLeft, ChevronRight, BadgePercent } from "lucide-react";
+import { Flame, Clock3, ArrowLeft, ChevronLeft, ChevronRight, BadgePercent } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Product } from "@/lib/store";
 import { useT } from "@/lib/i18n";
@@ -25,50 +25,38 @@ export function OffersSection({ products }: { products: Product[] }) {
   const p = current.product!;
   const discount = Math.max(1, Math.round((1 - Number(current.offer.sale_price) / Number(current.offer.old_price)) * 100));
   const change = (step: number) => setActive((n) => (n + step + visible.length) % visible.length);
-  return <section className="mx-auto max-w-7xl px-3 pt-5 sm:px-5 sm:pt-8" aria-label="عروض TechYous">
-    <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4">
-      <div><div className="mb-1 flex items-center gap-2 text-[11px] font-extrabold tracking-wider text-primary"><Sparkles className="h-4 w-4"/> اختيارات الأسبوع</div><h2 className="text-2xl font-black tracking-tight sm:text-3xl">عروض تستاهل الفرصة</h2><p className="mt-1 text-xs text-muted-foreground sm:text-sm">تخفيضات حقيقية على منتجات مختارة من TechYous</p></div>
-      <span className="mb-1 hidden items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary sm:inline-flex"><Flame className="h-4 w-4"/> عروض محدودة</span>
+  return <section className="mx-auto max-w-7xl px-3 pt-5 sm:px-5 sm:pt-7" aria-label="عروض TechYous">
+    <div className="mb-3 flex items-center justify-between gap-3 px-1">
+      <div><div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold text-primary sm:text-xs"><Flame className="h-3.5 w-3.5"/> عروض مختارة</div><h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">فرصتك توفّر مع TechYous</h2><p className="mt-0.5 text-[11px] text-muted-foreground sm:text-sm">أثمنة خاصة على منتجات محدودة</p></div>
+      <span className="shrink-0 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary sm:px-3 sm:text-xs">لفترة محدودة</span>
     </div>
-    <div className="relative isolate overflow-hidden rounded-[26px] border border-white/10 bg-[#071525] text-white shadow-[0_18px_55px_rgba(0,0,0,.28)] sm:rounded-[34px]">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_38%,rgba(0,205,230,.23),transparent_38%),radial-gradient(ellipse_at_12%_100%,rgba(12,86,150,.28),transparent_42%),linear-gradient(115deg,#071525_0%,#102c49_54%,#061321_100%)]"/>
-      <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.13]" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)",backgroundSize:"34px 34px"}}/>
-      <div className="grid min-h-[440px] grid-cols-1 sm:min-h-[410px] sm:grid-cols-[1.04fr_.96fr]">
-        <div className="relative z-10 order-2 flex flex-col justify-center px-5 pb-6 pt-3 text-right sm:order-1 sm:px-8 sm:py-9 md:px-12">
-          <div className="mb-4 flex items-center gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[11px] font-extrabold text-amber-200"><BadgePercent className="h-4 w-4"/> عرض خاص لفترة محدودة</span><span className="text-[10px] font-bold text-white/45">TECHYOUS PICKS</span></div>
-          <p className="mb-2 text-sm font-semibold text-cyan-100/75 sm:text-base">الثمن اللي كيعجبك… دابا فرصة أحسن</p>
-          <h3 className="max-w-xl text-[27px] font-black leading-[1.35] tracking-tight sm:text-4xl md:text-[42px]">{pt(p).name}</h3>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <strong className="text-[34px] font-black leading-none text-cyan-300 sm:text-[42px]">{money(Number(current.offer.sale_price))}</strong>
-            <del className="text-sm font-semibold text-white/45 sm:text-base">{money(Number(current.offer.old_price))}</del>
-            <span className="rounded-lg bg-[#f04455] px-3 py-1.5 text-sm font-black text-white shadow-lg shadow-red-950/30">ناقص {discount}%</span>
+    <div className="relative overflow-hidden rounded-[22px] border border-cyan-300/15 bg-[#0b1b2e] text-white shadow-lg shadow-black/15 sm:rounded-[28px]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(0,190,220,.16),transparent_48%),linear-gradient(120deg,#0a192a,#102b43_58%,#0a192a)]"/>
+      <div className="relative grid min-h-[225px] grid-cols-[40%_60%] items-center gap-0 p-3 sm:min-h-[300px] sm:grid-cols-2 sm:p-6 md:p-8">
+        <div className="relative flex h-full min-h-[195px] items-center justify-center sm:min-h-[260px]">
+          <div className="absolute h-28 w-28 rounded-full bg-cyan-300/20 blur-3xl sm:h-48 sm:w-48"/>
+          <div className="relative h-[155px] w-full overflow-hidden rounded-xl bg-white p-1.5 shadow-xl sm:h-[245px] sm:max-w-[330px] sm:rounded-2xl sm:p-3">
+            <img src={p.images[0]} alt={pt(p).name} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
           </div>
-          <p className="mt-2 text-xs font-bold text-emerald-300 sm:text-sm">ربحتي {money(Number(current.offer.old_price) - Number(current.offer.sale_price))} مقارنة بالثمن القديم</p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link to="/product/$id" params={{id:p.id}} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-cyan-300 to-sky-400 px-5 py-3 text-sm font-black text-[#061525] shadow-[0_8px_24px_rgba(0,200,230,.22)] transition hover:-translate-y-0.5 hover:brightness-110">شوف العرض دابا <ArrowLeft className="h-4 w-4"/></Link>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/55"><Clock3 className="h-4 w-4 text-cyan-200"/> صالح حتى {new Date(current.offer.ends_at).toLocaleDateString("ar-MA")}</span>
-          </div>
-          {visible.length > 1 && <div className="mt-6 flex items-center gap-2">
-            <button type="button" aria-label="العرض السابق" onClick={() => change(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 transition hover:bg-white/15"><ChevronRight className="h-4 w-4"/></button>
-            <div className="flex items-center gap-1.5">{visible.map((item,i)=><button type="button" key={item.offer.id} aria-label={`العرض ${i+1}`} aria-current={i===active} onClick={()=>setActive(i)} className={`h-2 rounded-full transition-all ${i===active?"w-7 bg-cyan-300":"w-2 bg-white/35 hover:bg-white/70"}`}/>)}</div>
-            <button type="button" aria-label="العرض التالي" onClick={() => change(1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/5 transition hover:bg-white/15"><ChevronLeft className="h-4 w-4"/></button>
-          </div>}
+          <span className="absolute -left-1 top-2 rounded-lg bg-[#ef4658] px-2 py-1 text-[10px] font-extrabold text-white shadow sm:left-3 sm:top-4 sm:px-3 sm:py-1.5 sm:text-sm">-{discount}%</span>
         </div>
-        <div className="relative order-1 flex min-h-[215px] items-center justify-center px-7 pb-2 pt-7 sm:order-2 sm:min-h-[410px] sm:px-8 sm:py-9">
-          <div className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300/20 blur-[55px] sm:h-72 sm:w-72"/>
-          <div className="absolute bottom-8 left-1/2 h-8 w-[68%] -translate-x-1/2 rounded-[50%] bg-cyan-300/25 blur-xl"/>
-          <div className="relative h-[185px] w-full max-w-[390px] overflow-hidden rounded-[22px] border border-white/15 bg-white p-2 shadow-[0_20px_50px_rgba(0,0,0,.35)] sm:h-[320px] sm:rounded-[28px] sm:p-3">
-            <img src={p.images[0]} alt={pt(p).name} loading="lazy" decoding="async" className="h-full w-full rounded-[16px] object-contain"/>
+        <div className="relative z-10 flex min-w-0 flex-col justify-center py-2 pl-1 pr-2 text-right sm:px-5 sm:py-5">
+          <span className="mb-2 inline-flex w-fit items-center gap-1 rounded-full border border-amber-300/25 bg-amber-300/10 px-2 py-1 text-[9px] font-bold text-amber-200 sm:text-[11px]"><BadgePercent className="h-3 w-3"/> عرض TechYous</span>
+          <h3 className="line-clamp-2 text-[15px] font-extrabold leading-[1.55] tracking-tight sm:text-2xl sm:leading-relaxed">{pt(p).name}</h3>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <strong className="text-[25px] font-extrabold leading-none text-cyan-300 sm:text-4xl">{money(Number(current.offer.sale_price))}</strong>
+            <del className="text-[11px] text-white/45 sm:text-sm">{money(Number(current.offer.old_price))}</del>
           </div>
-          <span className="absolute right-5 top-5 inline-flex rotate-[-7deg] items-center gap-1 rounded-xl bg-[#f04455] px-3 py-2 text-sm font-black text-white shadow-xl sm:right-8 sm:top-8 sm:px-4 sm:text-base">-{discount}% OFF</span>
-          <span className="absolute bottom-5 left-5 rounded-full border border-white/15 bg-[#071525]/75 px-3 py-1.5 text-[10px] font-extrabold tracking-widest text-cyan-100 backdrop-blur sm:bottom-8 sm:left-8">TECHYOUS • SMART CHOICE</span>
+          <span className="mt-1 text-[10px] font-semibold text-emerald-300 sm:text-xs">وفّر {money(Number(current.offer.old_price)-Number(current.offer.sale_price))}</span>
+          <Link to="/product/$id" params={{id:p.id}} className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg bg-cyan-400 px-3 py-2 text-[11px] font-extrabold text-[#061525] shadow-md transition hover:bg-cyan-300 sm:mt-5 sm:rounded-xl sm:px-5 sm:py-3 sm:text-sm">اكتشف العرض <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4"/></Link>
+          <span className="mt-2 flex items-center gap-1 text-[9px] text-white/55 sm:text-xs"><Clock3 className="h-3 w-3"/> صالح حتى {new Date(current.offer.ends_at).toLocaleDateString("ar-MA")}</span>
         </div>
       </div>
-    </div>
-    <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card px-2 py-3 text-center"><Truck className="h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5"/><span className="text-[10px] font-bold sm:text-xs">توصيل لجميع المدن</span></div>
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card px-2 py-3 text-center"><ShieldCheck className="h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5"/><span className="text-[10px] font-bold sm:text-xs">منتجات مختارة</span></div>
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card px-2 py-3 text-center"><Headphones className="h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5"/><span className="text-[10px] font-bold sm:text-xs">مساعدة قبل الشراء</span></div>
+      {visible.length > 1 && <div className="relative flex items-center justify-center gap-3 border-t border-white/10 px-3 py-2">
+        <button type="button" aria-label="العرض السابق" onClick={()=>change(-1)} className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20"><ChevronRight className="h-4 w-4"/></button>
+        <div className="flex items-center gap-1.5">{visible.map((item,i)=><button type="button" key={item.offer.id} aria-label={`العرض ${i+1}`} aria-current={i===active} onClick={()=>setActive(i)} className={`h-1.5 rounded-full transition-all ${i===active?"w-6 bg-cyan-300":"w-1.5 bg-white/35"}`}/>)}</div>
+        <button type="button" aria-label="العرض التالي" onClick={()=>change(1)} className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20"><ChevronLeft className="h-4 w-4"/></button>
+      </div>}
     </div>
   </section>;
 }
